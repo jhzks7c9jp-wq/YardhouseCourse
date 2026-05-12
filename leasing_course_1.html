@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yardhouse Leasing Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0e1f3d;
+    --navy-mid: #1a3160;
+    --navy-light: #2a4a80;
+    --gold: #c8a84b;
+    --gold-light: #e8c96a;
+    --gold-pale: #f5e9c0;
+    --cream: #faf7f0;
+    --white: #ffffff;
+    --slate: #8896b0;
+    --text: #1a2236;
+    --text-light: #4a5568;
+    --border: rgba(200,168,75,0.25);
+    --success: #2d6a4f;
+    --success-bg: #d8f3dc;
+    --warn-bg: #fff3cd;
+    --warn: #856404;
+    --danger-bg: #fde8e8;
+    --danger: #7d1e1e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ---- SHELL ---- */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar {
+    width: 280px;
+    min-height: 100vh;
+    background: var(--navy);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(200,168,75,0.2);
+  }
+  .logo-tag {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .logo-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: white;
+    line-height: 1.2;
+  }
+
+  .nav { padding: 16px 0; flex: 1; }
+
+  .module-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--slate);
+    padding: 16px 24px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 3px solid transparent;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+  .nav-item.active {
+    border-left-color: var(--gold);
+    background: rgba(200,168,75,0.1);
+    color: var(--gold-light);
+  }
+  .nav-item.completed .check { color: var(--gold); }
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    flex-shrink: 0;
+    margin-left: 2px;
+  }
+  .nav-item.active .nav-dot { background: var(--gold); border-color: var(--gold); }
+  .nav-item.done .nav-dot { background: var(--gold); border-color: var(--gold); }
+
+  .progress-section {
+    padding: 20px 24px;
+    border-top: 1px solid rgba(200,168,75,0.15);
+  }
+  .progress-label { font-size: 11px; color: var(--slate); margin-bottom: 8px; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 4px; height: 4px; }
+  .progress-bar { height: 4px; border-radius: 4px; background: var(--gold); transition: width 0.4s; }
+  .progress-text { font-size: 12px; color: var(--gold-light); margin-top: 6px; }
+
+  /* ---- MAIN ---- */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  .page { display: none; padding: 48px 52px 80px; max-width: 860px; }
+  .page.active { display: block; }
+
+  /* ---- HERO ---- */
+  .hero {
+    background: var(--navy);
+    color: white;
+    border-radius: 16px;
+    padding: 48px 48px 40px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 250px; height: 250px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,168,75,0.2);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: 40px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,168,75,0.12);
+  }
+  .module-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,168,75,0.4);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.65;
+    max-width: 560px;
+    position: relative;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+    position: relative;
+  }
+  .hero-stat {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+  }
+  .hero-stat strong { color: var(--gold-light); display: block; font-size: 15px; }
+
+  /* ---- SECTION CARD ---- */
+  .section-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.07);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.12s;
+  }
+  .section-head:hover { background: #fafaf9; }
+  .section-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-name { font-size: 15px; font-weight: 500; }
+  .section-chevron {
+    font-size: 12px;
+    color: var(--slate);
+    transition: transform 0.2s;
+  }
+  .section-head.open .section-chevron { transform: rotate(180deg); }
+
+  .section-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .section-body.open { display: block; }
+
+  /* ---- CONTENT TYPES ---- */
+  .prose {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--text-light);
+    margin-bottom: 16px;
+  }
+  .prose strong { color: var(--text); font-weight: 500; }
+
+  .key-point {
+    border-left: 3px solid var(--gold);
+    padding: 12px 16px;
+    background: var(--gold-pale);
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .fact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .fact-card {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .fact-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .fact-label {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.4;
+  }
+  .fact-source {
+    font-size: 10px;
+    color: var(--slate);
+    margin-top: 4px;
+  }
+
+  .law-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 10px 16px;
+    font-size: 13.5px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    align-items: start;
+  }
+  .law-row:last-child { border-bottom: none; }
+  .law-section {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    color: var(--navy-light);
+    padding-top: 2px;
+    background: rgba(14,31,61,0.06);
+    border-radius: 4px;
+    padding: 3px 7px;
+    text-align: center;
+  }
+  .law-text { line-height: 1.55; color: var(--text-light); }
+  .law-text strong { color: var(--text); font-weight: 500; }
+
+  .alert {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+  .alert-success { background: var(--success-bg); color: var(--success); border-left: 3px solid var(--success); }
+  .alert-warn { background: var(--warn-bg); color: var(--warn); border-left: 3px solid var(--warn); }
+  .alert-danger { background: var(--danger-bg); color: var(--danger); border-left: 3px solid #c53030; }
+
+  .competitor-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 14px 0; }
+  .competitor-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--slate);
+    padding: 0 10px 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .competitor-table td {
+    padding: 9px 10px 9px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .competitor-table tr.highlight td { background: rgba(200,168,75,0.08); }
+  .competitor-table tr:last-child td { border-bottom: none; }
+
+  .opportunity-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    font-size: 14px;
+  }
+  .opportunity-item:last-child { border-bottom: none; }
+  .opp-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .opp-title { font-weight: 500; margin-bottom: 3px; }
+  .opp-text { color: var(--text-light); line-height: 1.55; font-size: 13.5px; }
+
+  /* ---- TASK ---- */
+  .task-block {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 20px 0;
+    color: white;
+  }
+  .task-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .task-badge {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,168,75,0.4);
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+  .task-title { font-size: 15px; font-weight: 500; }
+  .task-body {
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.65;
+    margin-bottom: 16px;
+  }
+  .task-steps { list-style: none; padding: 0; }
+  .task-steps li {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,168,75,0.5);
+    color: var(--gold);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .task-input {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(200,168,75,0.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    resize: vertical;
+    min-height: 90px;
+    margin-top: 12px;
+  }
+  .task-input::placeholder { color: rgba(255,255,255,0.3); }
+  .task-input:focus { outline: none; border-color: var(--gold); }
+
+  .task-save-btn {
+    margin-top: 10px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .task-save-btn:hover { background: var(--gold-light); }
+  .saved-note { font-size: 12px; color: var(--gold-light); margin-top: 6px; display: none; }
+
+  /* ---- QUIZ ---- */
+  .quiz-block {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .quiz-q { font-size: 14.5px; font-weight: 500; margin-bottom: 14px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13.5px;
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .quiz-opt:hover { border-color: var(--gold); background: var(--gold-pale); }
+  .quiz-opt.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .quiz-opt.wrong { background: var(--danger-bg); border-color: #c53030; color: var(--danger); }
+  .quiz-opt.reveal-correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .quiz-circle {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .quiz-feedback {
+    font-size: 13px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    display: none;
+  }
+
+  /* ---- REFERENCE ---- */
+  .ref-list { font-size: 12px; color: var(--slate); line-height: 1.7; }
+  .ref-list li { margin-bottom: 3px; }
+  .ref-item { font-family: 'DM Mono', monospace; }
+
+  /* ---- NAV BUTTONS ---- */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0,0,0,0.07);
+  }
+  .btn {
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: var(--navy-mid); }
+  .btn-ghost { background: transparent; color: var(--text-light); border: 1px solid rgba(0,0,0,0.15); }
+  .btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* ---- HOME PAGE ---- */
+  .home-hero {
+    background: var(--navy);
+    border-radius: 20px;
+    padding: 56px 52px;
+    margin-bottom: 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::before {
+    content: 'YARDHOUSE';
+    position: absolute;
+    right: -20px;
+    bottom: -30px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 120px;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    letter-spacing: -4px;
+    pointer-events: none;
+  }
+  .home-hero .kicker {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .home-hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .home-hero h1 em { color: var(--gold-light); font-style: italic; }
+  .home-hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    max-width: 520px;
+    line-height: 1.65;
+    position: relative;
+  }
+
+  .module-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .module-card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    cursor: pointer;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .module-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border-color: var(--gold);
+  }
+  .module-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--navy);
+    color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+  .module-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .module-card p { font-size: 12.5px; color: var(--text-light); line-height: 1.55; }
+  .module-lessons { font-size: 11px; color: var(--slate); margin-top: 12px; }
+
+  .how-to-use {
+    background: white;
+    border-radius: 14px;
+    padding: 24px 28px;
+    border: 1px solid rgba(0,0,0,0.07);
+    margin-bottom: 24px;
+  }
+  .how-to-use h3 { font-size: 15px; font-weight: 500; margin-bottom: 14px; }
+  .method-list { list-style: none; }
+  .method-list li {
+    display: flex;
+    gap: 12px;
+    font-size: 13.5px;
+    color: var(--text-light);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .method-step {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--navy);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .ref-section {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .ref-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate); margin-bottom: 10px; }
+
+  .spacer { height: 12px; }
+
+  /* ---- MOBILE ---- */
+  @media (max-width: 900px) {
+    .sidebar { width: 240px; }
+    .main { margin-left: 240px; }
+    .page { padding: 32px 28px 60px; }
+    .module-cards { grid-template-columns: 1fr; }
+    .home-hero { padding: 36px 32px; }
+    .home-hero h1 { font-size: 36px; }
+    .fact-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-tag">Leasing Academy</div>
+    <div class="logo-title">Yardhouse<br>Interview Prep</div>
+  </div>
+
+  <div class="nav">
+    <div class="module-label">Start here</div>
+    <div class="nav-item active" onclick="showPage('home')">
+      <span class="nav-dot"></span>
+      Course overview
+    </div>
+
+    <div class="module-label">Module 1 — Legal</div>
+    <div class="nav-item" onclick="showPage('rra1')">
+      <span class="nav-dot"></span>
+      What changed &amp; when
+    </div>
+    <div class="nav-item" onclick="showPage('rra2')">
+      <span class="nav-dot"></span>
+      Tenancies &amp; eviction
+    </div>
+    <div class="nav-item" onclick="showPage('rra3')">
+      <span class="nav-dot"></span>
+      Rent, deposits &amp; discrimination
+    </div>
+    <div class="nav-item" onclick="showPage('rra4')">
+      <span class="nav-dot"></span>
+      Challenges &amp; opportunities
+    </div>
+
+    <div class="module-label">Module 2 — Market</div>
+    <div class="nav-item" onclick="showPage('mkt1')">
+      <span class="nav-dot"></span>
+      Co-living by numbers
+    </div>
+    <div class="nav-item" onclick="showPage('mkt2')">
+      <span class="nav-dot"></span>
+      White City landscape
+    </div>
+    <div class="nav-item" onclick="showPage('mkt3')">
+      <span class="nav-dot"></span>
+      Competitive set &amp; USPs
+    </div>
+
+    <div class="module-label">Module 3 — Operations</div>
+    <div class="nav-item" onclick="showPage('ops1')">
+      <span class="nav-dot"></span>
+      Lease-up strategy
+    </div>
+    <div class="nav-item" onclick="showPage('ops2')">
+      <span class="nav-dot"></span>
+      Team leadership
+    </div>
+    <div class="nav-item" onclick="showPage('ops3')">
+      <span class="nav-dot"></span>
+      KPIs &amp; performance
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">Course progress</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+    </div>
+    <div class="progress-text" id="progressText">0 of 10 sections</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ======= HOME ======= -->
+<div id="page-home" class="page active" style="max-width:900px;">
+  <div class="home-hero">
+    <div class="kicker">Moda Living · Yardhouse · Leasing Manager</div>
+    <h1>Master the<br><em>knowledge.</em><br>Win the role.</h1>
+    <p>Three focused modules covering the Renters' Rights Act, the White City market, and co-living lease-up operations. Every statistic is sourced. Every section ends with a practical task.</p>
+  </div>
+
+  <div class="module-cards">
+    <div class="module-card" onclick="showPage('rra1')">
+      <div class="module-icon">⚖️</div>
+      <h3>Module 1<br>The Renters' Rights Act</h3>
+      <p>What changed, what it means for BTR operators, and how to turn it into a competitive advantage.</p>
+      <div class="module-lessons">4 lessons · Legal sections referenced throughout</div>
+    </div>
+    <div class="module-card" onclick="showPage('mkt1')">
+      <div class="module-icon">📊</div>
+      <h3>Module 2<br>Mastering the Market</h3>
+      <p>Co-living growth data, White City regeneration context, direct competitor breakdown, and Yardhouse's positioning.</p>
+      <div class="module-lessons">3 lessons · Savills, LSH, CBRE data throughout</div>
+    </div>
+    <div class="module-card" onclick="showPage('ops1')">
+      <div class="module-icon">🏗️</div>
+      <h3>Module 3<br>The Lease-Up Low-Down</h3>
+      <p>How to lease 209 units in 90 days, build the right community, manage a team, and report on performance.</p>
+      <div class="module-lessons">3 lessons · Practical tasks each section</div>
+    </div>
+  </div>
+
+  <div class="how-to-use">
+    <h3>How to use this course</h3>
+    <ul class="method-list">
+      <li><span class="method-step">1</span> Work through each module in order — sections build on each other.</li>
+      <li><span class="method-step">2</span> Read the lesson, then answer the task before moving on. Tasks are the learning, not the reading.</li>
+      <li><span class="method-step">3</span> Every stat in this course has a source. Learn the sources — interviewers respect candidates who cite evidence.</li>
+      <li><span class="method-step">4</span> Quizzes at the end of each module force active recall. If you get one wrong, go back and re-read the relevant section.</li>
+      <li><span class="method-step">5</span> Thursday morning: skim your saved task answers. That's your cheat sheet.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ======= RRA 1 ======= -->
+<div id="page-rra1" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 1 · Lesson 1 of 4</div>
+    <h1>What Changed &amp; When</h1>
+    <p>The Renters' Rights Act 2025 is the biggest overhaul of private rented sector legislation since the Housing Act 1988. If you understand the timeline and scope, you already know more than most candidates.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><strong>27 Oct 2025</strong>Royal Assent</div>
+      <div class="hero-stat"><strong>1 May 2026</strong>Phase 1 live</div>
+      <div class="hero-stat"><strong>11 million</strong>Tenants affected</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Background &amp; timeline</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <p class="prose">The Renters' Rights Act received Royal Assent on <strong>27 October 2025</strong>. It built on the Conservatives' Renters (Reform) Bill which failed to pass before the 2024 election. The Labour government's version went further, particularly on tenancy reform.</p>
+      <div class="law-row"><div class="law-section">Phase 1<br>1 May 2026</div><div class="law-text"><strong>Core tenancy reforms:</strong> Section 21 abolished, ASTs replaced with Assured Periodic Tenancies, all rent increase and anti-discrimination provisions come into force. Applies to all new AND existing tenancies from day one.</div></div>
+      <div class="law-row"><div class="law-section">Phase 2<br>Late 2026</div><div class="law-text"><strong>PRS Database &amp; Ombudsman:</strong> Landlord registration database to roll out by area from late 2026. Mandatory PRS Ombudsman — all landlords must join. Tenants can check landlord compliance status online.</div></div>
+      <div class="law-row"><div class="law-section">Phase 3<br>TBC</div><div class="law-text"><strong>Standards:</strong> Decent Homes Standard applied to private rented sector. Awaab's Law extended to PRS (already applies to social housing from Oct 2025). EPC C minimum required by 2030.</div></div>
+      <div class="alert alert-warn">The Act applies <strong>retrospectively</strong>. From 1 May 2026, every existing AST automatically converted to an Assured Periodic Tenancy. Landlords did not need to re-issue agreements — but had to provide tenants with the government's information sheet by 31 May 2026.</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">The 12 key provisions at a glance</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body">
+      <div class="law-row"><div class="law-section">S.1–3</div><div class="law-text">Abolition of ASTs. All tenancies become <strong>Assured Periodic Tenancies</strong> — rolling monthly, no fixed end date.</div></div>
+      <div class="law-row"><div class="law-section">S.4–6</div><div class="law-text">Section 21 abolished. Possession only via <strong>Section 8 grounds</strong>. 4 months' notice required for sale, family occupation, or moving back in. Ban on eviction in first 12 months of tenancy.</div></div>
+      <div class="law-row"><div class="law-section">S.7–9</div><div class="law-text">Rent increases: <strong>once per year maximum</strong>, minimum <strong>2 months' notice</strong> using new Form 4A. Tenants can challenge at First-tier Tribunal. Tribunal cannot award more than landlord asked for.</div></div>
+      <div class="law-row"><div class="law-section">S.10–11</div><div class="law-text">Pets: Tenants have right to request. Landlords must respond within <strong>28 days</strong>. Cannot refuse without a good reason. Pet insurance may be required.</div></div>
+      <div class="law-row"><div class="law-section">S.12</div><div class="law-text">Written terms required. Mandatory written statement of key tenancy terms before tenancy begins.</div></div>
+      <div class="law-row"><div class="law-section">S.25–26</div><div class="law-text">Deposits: Still capped at <strong>5 weeks' rent</strong>. Max 1 month rent in advance for new tenancies. Transferable deposit scheme via secondary legislation (TBC).</div></div>
+      <div class="law-row"><div class="law-section">S.32–54</div><div class="law-text">Discrimination: Illegal to refuse tenants who have children or receive benefits. No "No DSS" or "professionals only" policies.</div></div>
+      <div class="law-row"><div class="law-section">S.55–56</div><div class="law-text">Rental bidding banned. Must advertise a fixed rent. Cannot accept or encourage offers above advertised price.</div></div>
+      <div class="law-row"><div class="law-section">S.73–94</div><div class="law-text">PRS Database. All landlords and properties must be registered nationally.</div></div>
+      <div class="law-row"><div class="law-section">S.98</div><div class="law-text">Decent Homes Standard introduced for private rented sector for the first time.</div></div>
+      <div class="law-row"><div class="law-section">Penalties</div><div class="law-text">New fines: <strong>£7,000 per offence</strong>, rising to <strong>£40,000 for repeat offenders</strong>. Local authorities keep the proceeds — strong enforcement incentive.</div></div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 1.1</span>
+      <span class="task-title">Timeline recall</span>
+    </div>
+    <div class="task-body">Without looking above, write the three implementation phases and their dates. Then add one sentence explaining why the retrospective application of Phase 1 matters for a co-living operator mid-lease-up.</div>
+    <ul class="task-steps">
+      <li><span class="step-num">1</span>Close the section above</li>
+      <li><span class="step-num">2</span>Write the three phases from memory</li>
+      <li><span class="step-num">3</span>Add your sentence on retrospective impact</li>
+    </ul>
+    <textarea class="task-input" placeholder="Phase 1 (date): ...&#10;Phase 2 (date): ...&#10;Phase 3 (date): ...&#10;&#10;Why retrospective application matters for a lease-up operator: ..."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="ref-section">
+    <div class="ref-title">Sources for this lesson</div>
+    <ul class="ref-list">
+      <li>Renters' Rights Act 2025 (c.26) — legislation.gov.uk</li>
+      <li>Gov.uk Guide to the Renters' Rights Act, November 2025</li>
+      <li>Gov.uk Implementation Roadmap, November 2025</li>
+      <li>Wikipedia — Renters' Rights Act 2025 (section summaries)</li>
+      <li>Pennington's Law, Jan 2026 — penalties and retrospective application</li>
+      <li>Chambers &amp; Partners, Dec 2025 — deposit and pet provisions</li>
+    </ul>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('home')">← Back to overview</button>
+    <button class="btn btn-primary" onclick="showPage('rra2'); markDone('rra1')">Next lesson →</button>
+  </div>
+</div>
+
+<!-- ======= RRA 2 ======= -->
+<div id="page-rra2" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 1 · Lesson 2 of 4</div>
+    <h1>Tenancies &amp; Eviction</h1>
+    <p>The abolition of Section 21 and the move to periodic tenancies is the most operationally significant change. Understanding it precisely — and confidently — will set you apart in the interview.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">From AST to Assured Periodic Tenancy</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <p class="prose">Before 1 May 2026, most private tenancies were Assured Shorthold Tenancies (ASTs) — typically fixed-term agreements for 6 or 12 months. From 1 May 2026, <strong>ASTs no longer exist</strong>. Every tenancy is now an Assured Periodic Tenancy.</p>
+      <div class="key-point">An Assured Periodic Tenancy has no end date. It runs from month to month indefinitely until the landlord or tenant ends it through the correct legal process. <strong>Tenants can leave with 2 months' notice at any point — including from day one.</strong> There is no minimum period.</div>
+      <p class="prose">This is modelled on Scotland's system, where Private Residential Tenancies (PRTs) were introduced in 2017 on the same basis. Scotland's experience is instructive: landlords adapted, professional operators flourished, and the market didn't collapse — but it did become more professionalised.</p>
+      <div class="alert alert-success">For Moda and other professional BTR operators: this change requires minimal operational adjustment. You already communicate monthly, track renewals, and have legal support. The new framework codifies what good operators already do.</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">Section 8 grounds — what landlords can still do</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <p class="prose">Section 21 is gone — but landlords still have valid routes to possession where there is genuine cause. All possession now goes through Section 8.</p>
+      <div class="law-row"><div class="law-section">Mandatory grounds</div><div class="law-text"><strong>Rent arrears</strong> — threshold raised from 2 months to <strong>3 months</strong>. Notice period increased from 2 weeks to <strong>4 weeks</strong>. If tenant reduces arrears below 3 months before hearing, judge has discretion. <strong>Anti-social behaviour</strong> — landlord may begin proceedings immediately in serious cases. <strong>Property damage, breach of covenants, false statements</strong> to obtain tenancy.</div></div>
+      <div class="law-row"><div class="law-section">Landlord grounds</div><div class="law-text"><strong>Intending to sell</strong> — cannot be used in first 12 months of tenancy. Requires <strong>4 months' notice</strong>. Landlord restricted from re-letting or marketing afterwards (prevents misuse as "Section 21 by another name"). <strong>Landlord or family member moving in</strong> — same protections. <strong>Redevelopment required.</strong></div></div>
+      <div class="law-row"><div class="law-section">Practical impact</div><div class="law-text">Ministry of Justice data: landlord possession claims fell <strong>11% year-on-year</strong> in Q4 2025 ahead of implementation. But repossessions by bailiffs rose 3%, with median claim-to-repossession at <strong>27 weeks</strong>. Courts are under strain. Contested cases will take months.</div></div>
+      <div class="alert alert-warn"><strong>For co-living operators:</strong> Referencing quality is now your primary risk management tool. You cannot easily remove a difficult resident once they are in. The quality of who you let in is the front line of operations — not a nice-to-have.</div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 1.2</span>
+      <span class="task-title">The eviction conversation</span>
+    </div>
+    <div class="task-body">The interviewer asks: "If a resident at Yardhouse is persistently causing issues with other residents, what steps would you take?" Draft a 90-second answer that shows legal knowledge AND operational judgement. Include the Section 8 ground, notice period, and what you would document.</div>
+    <textarea class="task-input" placeholder="Write your 90-second answer here. Then read it aloud and time it."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('rra1')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('rra3'); markDone('rra2')">Next lesson →</button>
+  </div>
+</div>
+
+<!-- ======= RRA 3 ======= -->
+<div id="page-rra3" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 1 · Lesson 3 of 4</div>
+    <h1>Rent, Deposits &amp; Discrimination</h1>
+    <p>The three areas most likely to affect day-to-day leasing operations. Know the exact mechanics — not just the headlines.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Rent increases — the Section 13 procedure</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="law-row"><div class="law-section">Frequency</div><div class="law-text">Rent can only be increased <strong>once every 12 months</strong>. Any contractual rent review clauses in existing tenancy agreements are now void.</div></div>
+      <div class="law-row"><div class="law-section">Notice</div><div class="law-text">Minimum <strong>2 months' written notice</strong> using the new Form 4A (Section 13 notice). Notice must state the new rent and the date it takes effect.</div></div>
+      <div class="law-row"><div class="law-section">Tribunal challenge</div><div class="law-text">Tenants can challenge the increase at the First-tier Tribunal. Crucially: <strong>the Tribunal cannot award more than the landlord asked for</strong> — this removes the "backfire risk" that previously deterred tenants from challenging. Even if Tribunal agrees, it cannot backdate the increase. Expect more challenges.</div></div>
+      <div class="law-row"><div class="law-section">Bidding ban</div><div class="law-text">Landlords must advertise a fixed rent. <strong>Cannot accept or encourage offers above the advertised price</strong>. Applies to portals, agents, and direct approaches.</div></div>
+      <div class="key-point">The implication for ERV reviews: you have one shot per year at a rent increase. Time it carefully. Get your market evidence in advance — comparable rents, local market movement. If challenged, you need documentation to defend the increase at Tribunal.</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">Deposits, advance rent &amp; discrimination</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="law-row"><div class="law-section">Deposit cap</div><div class="law-text">Unchanged at <strong>5 weeks' rent</strong>. Must be protected in a government-approved scheme within 30 days. Transferable deposit scheme (allowing deposits to move between tenancies without being returned first) is planned via secondary legislation — not yet live.</div></div>
+      <div class="law-row"><div class="law-section">Rent in advance</div><div class="law-text">For new tenancies from 1 May 2026: <strong>maximum 1 month's rent in advance</strong>. Cannot request more before the tenancy starts. After signing, can require up to 1 month before commencement.</div></div>
+      <div class="law-row"><div class="law-section">Discrimination</div><div class="law-text">Sections 32–54: Illegal to refuse tenants who receive benefits or have children. Blanket "professionals only" or "no DSS" marketing is prohibited. However: landlords <strong>can still assess individual affordability</strong> — the prohibition is on blanket exclusion, not on credit/referencing.</div></div>
+      <div class="law-row"><div class="law-section">Pets</div><div class="law-text">Sections 10–11: Tenants can request pets. Landlords must respond within <strong>28 days</strong>. Cannot refuse "without a good reason." Can require pet insurance. Co-living shared kitchen/dining context needs a clear written policy.</div></div>
+      <div class="alert alert-danger"><strong>What to avoid in marketing:</strong> "Young professionals only", "no DSS", "working tenants only" — all prohibited. Check all portal listings, social media, and any templates. Penalty: up to £7,000 per offence.</div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 1.3</span>
+      <span class="task-title">Build the rent review calendar</span>
+    </div>
+    <div class="task-body">Yardhouse begins leasing in Autumn 2026. Assume first residents move in November 2026. Map out when your first rent review window opens, when Form 4A must be served, and what market data you would need to prepare. Then write one sentence on why you would not discount to fill units at launch.</div>
+    <textarea class="task-input" placeholder="First tenancy start: Nov 2026&#10;Earliest rent review window: ___&#10;Form 4A must be served by: ___&#10;Market data I need: ___&#10;&#10;Why not to discount at launch: ..."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('rra2')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('rra4'); markDone('rra3')">Next lesson →</button>
+  </div>
+</div>
+
+<!-- ======= RRA 4 ======= -->
+<div id="page-rra4" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 1 · Lesson 4 of 4</div>
+    <h1>Challenges &amp; Opportunities</h1>
+    <p>This is the interview answer. You need to articulate not just what changed — but why it is a net positive for Moda and what it means operationally at Yardhouse.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Genuine challenges for operators</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="opportunity-item">
+        <div class="opp-icon">⚠</div>
+        <div><div class="opp-title">Possession timelines</div><div class="opp-text">Section 8 cases require court hearings. Median claim-to-possession is already 27 weeks (MoJ data, Q4 2025) and expected to increase as caseloads grow. Where Section 21 took 2 months, a contested Section 8 case may take 6–12 months. Operational cost of a problematic tenancy rises significantly.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">⚠</div>
+        <div><div class="opp-title">Rent review exposure</div><div class="opp-text">One increase per year means getting the timing and amount right matters more than ever. Delayed increases are permanent losses — you cannot back-date. Tribunal challenges may delay implementation further even when the landlord is right on the market rate.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">⚠</div>
+        <div><div class="opp-title">2-month notice churn</div><div class="opp-text">Periodic tenancies with 2-month notice mean faster potential churn — especially relevant for co-living's younger, more mobile demographic. Retention must be built into the experience from move-in, not attempted reactively at month 11.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">Why this is a net positive for Moda</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="opportunity-item">
+        <div class="opp-icon">✓</div>
+        <div><div class="opp-title">Institutional operators are already compliant</div><div class="opp-text">Moda, Greystar, Essential Living — all operate to the standard the Act now mandates. The Act legislates away the competitive advantage of unregulated PRS landlords. Over 560,000 buy-to-let mortgages have been redeemed since 2016; that accelerates under this Act. Their tenants need somewhere to go. (CBRE, 2026)</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">✓</div>
+        <div><div class="opp-title">PRS supply contraction = BTR demand surge</div><div class="opp-text">Private landlords facing Awaab's Law, Decent Homes Standard, mandatory registration, and Section 8-only possession are exiting. CBRE 2026 Outlook: "Private landlords have continued to exit the sector." Less supply, same demand. BTR occupancy already averages ~97% nationally.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">✓</div>
+        <div><div class="opp-title">PRS Ombudsman &amp; database as marketing tool</div><div class="opp-text">Moda will be registered, visible, and compliant on the national database from day one. Residents searching via the database will see Moda's track record vs unregistered private landlords. Trust as a differentiator.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">✓</div>
+        <div><div class="opp-title">Periodic tenancies reward retention-focused operators</div><div class="opp-text">Without fixed terms creating artificial renewal events, the only reason a resident leaves is if they want to. Operators who build genuine community (Moda's entire proposition) naturally retain. Your 75% renewal rate at Dressage Court was built through lifestyle engagement — exactly the model that wins under periodic tenancy rules.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">✓</div>
+        <div><div class="opp-title">No bidding wars = brand wins</div><div class="opp-text">Fixed advertised rents mean the competition is on quality and experience, not who accepts the highest offer. Moda's brand — Rental Operator of the Year, Homeviews awards — is the asset that converts at the advertised price without needing to be outbid.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 1.4 — Speak it</span>
+      <span class="task-title">The RRA interview answer</span>
+    </div>
+    <div class="task-body">Prepare a 90-second spoken answer to: "How do you think the Renters' Rights Act will impact co-living operations at Yardhouse?" Draft it here, then record yourself saying it. You are aiming for: 2 specific legal changes, 2 operational responses, and 1 reason it is a net positive for Moda.</div>
+    <textarea class="task-input" placeholder="Structure: &#10;&#10;Opening (what the Act is, 1 sentence): ...&#10;&#10;Change 1 + operational response: ...&#10;&#10;Change 2 + operational response: ...&#10;&#10;Why it's a net positive for Moda: ...&#10;&#10;Closing line: ..."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-q">Quick check: Under the RRA 2025, how often can a landlord increase rent, and with how much notice?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q1')"><span class="quiz-circle"></span>Twice per year, with 1 month's notice</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, true, 'q1')"><span class="quiz-circle"></span>Once per year, with 2 months' notice using Form 4A</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q1')"><span class="quiz-circle"></span>Once per year, with 1 month's notice</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q1')"><span class="quiz-circle"></span>Unlimited, with 2 months' notice</div>
+    </div>
+    <div class="quiz-feedback" id="q1-feedback"></div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('rra3')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('mkt1'); markDone('rra4')">Module 2 →</button>
+  </div>
+</div>
+
+<!-- ======= MKT 1 ======= -->
+<div id="page-mkt1" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 2 · Lesson 1 of 3</div>
+    <h1>Co-Living by Numbers</h1>
+    <p>These are the statistics that show you understand the sector — not just the building. Know the source for each one. Interviewers remember candidates who cite evidence.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Sector scale &amp; growth</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="fact-grid">
+        <div class="fact-card"><div class="fact-num">9,000</div><div class="fact-label">Operational co-living units across the UK</div><div class="fact-source">Savills UK Co-Living Spotlight, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">5,500</div><div class="fact-label">Additional units currently under construction</div><div class="fact-source">Savills, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">87%</div><div class="fact-label">Increase in planning applications 2024 vs 2023 — a record year</div><div class="fact-source">Savills, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">14,000</div><div class="fact-label">Units at permission stage across 53 schemes</div><div class="fact-source">Savills, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">£1.1bn</div><div class="fact-label">Total co-living investment over 5 years to 2024</div><div class="fact-source">LSH BTR Report, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">£250m</div><div class="fact-label">Co-living investment in 2024 alone</div><div class="fact-source">LSH BTR Report, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">7%</div><div class="fact-label">Co-living as % of total BTR stock — "significant headroom to grow"</div><div class="fact-source">LSH, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">1,508%</div><div class="fact-label">Year-on-year rise in co-living completions outside London, 2024</div><div class="fact-source">NHBC, 2025</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">Demand fundamentals</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="fact-grid">
+        <div class="fact-card"><div class="fact-num">43%</div><div class="fact-label">Rent increase across London and Big Six cities over 3 years to Sept 2024</div><div class="fact-source">Savills, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">45%</div><div class="fact-label">Inner London studio rent increase over 3 years to Sept 2024</div><div class="fact-source">Savills, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">15%</div><div class="fact-label">Reduction in rental stock vs 2019, driving PRS supply squeeze</div><div class="fact-source">Savills, 2025</div></div>
+        <div class="fact-card"><div class="fact-num">97%</div><div class="fact-label">Average BTR occupancy nationally — operational fundamentals remain strong</div><div class="fact-source">CBRE UK Living Outlook 2026</div></div>
+        <div class="fact-card"><div class="fact-num">17</div><div class="fact-label">Households competing for each advertised rental property (Rightmove data)</div><div class="fact-source">Renters' Rights Act background, Wikipedia</div></div>
+        <div class="fact-card"><div class="fact-num">72%</div><div class="fact-label">Co-living residents aged 26–40 — the core demographic</div><div class="fact-source">BTR Interior Design study, 2024</div></div>
+      </div>
+      <div class="key-point">Comparable lease-up speed: VITA's Union scheme in Manchester (870 beds) completed February 2024 and was <strong>fully let by September</strong> — roughly 7 months — at 27 lettings per week. Co-living schemes of 200–350 units are leasing out in <strong>3–4 months</strong> in strong urban markets. (Proptech Connect, 2024)</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">3</div><div class="section-name">London co-living rents — what Yardhouse will be priced against</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body">
+      <p class="prose">Savills analysed 11 operational London co-living schemes with over 2,700 studios. All-inclusive opening rents range from <strong>£1,550 to £1,750 per month</strong> across zones 2–5 (North, South, East and West London).</p>
+      <div class="key-point">These rents are comparable to a room in a house share in Hackney, Hammersmith &amp; Fulham, or Vauxhall — but include bills, council tax, broadband, and amenity access. When you account for what's included, co-living is <strong>price-competitive, not premium</strong>. This is the pricing conversation you need to have with prospects.</div>
+      <div class="alert alert-success">White City is Zone 2 with exceptional connectivity. Yardhouse's location justifies pricing at the upper end of the £1,550–£1,750 London co-living range. Position as a quality product at a fair all-in price — not a cheap option and not a luxury play.</div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 2.1</span>
+      <span class="task-title">The "why now" speech</span>
+    </div>
+    <div class="task-body">Using the data above, write a 3-sentence answer to: "Why is co-living the right product at the right time?" Include at least two statistics and a conclusion about what it means for Yardhouse's lease-up prospects. This is an answer you may be asked to give verbally.</div>
+    <textarea class="task-input" placeholder="Sentence 1 (market context + stat): ...&#10;&#10;Sentence 2 (demand driver + stat): ...&#10;&#10;Sentence 3 (conclusion for Yardhouse): ..."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('rra4')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('mkt2'); markDone('mkt1')">Next lesson →</button>
+  </div>
+</div>
+
+<!-- ======= MKT 2 ======= -->
+<div id="page-mkt2" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 2 · Lesson 2 of 3</div>
+    <h1>White City Landscape</h1>
+    <p>Knowing your location as deeply as your building is what separates leasing managers from leasing consultants. White City is a uniquely compelling story — know it cold.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">The regeneration context</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <p class="prose">White City is one of London's most significant active regeneration zones. The wider White City Opportunity Area is delivering thousands of homes, research facilities, and employment space across a decade-long programme. Yardhouse sits at the centre of this.</p>
+      <div class="law-row"><div class="law-section">Development</div><div class="law-text">White City Living (Berkeley Group) — BTR, for-sale, and affordable housing. Over 1,400 homes in phased delivery. Amenities: 17m pool, gym, cinema, concierge. BTR studios up to £3,000 pcm (Manhattan-style). 2-beds to £5,520 pcm.</div></div>
+      <div class="law-row"><div class="law-section">Employment</div><div class="law-text">White City Place — major office campus. L'Oréal UK, Discovery Networks, and growing tech and media sector. Imperial College London signed 47,650 sq ft at White City Place. BBC Media Village — one of the UK's largest media employers — directly adjacent.</div></div>
+      <div class="law-row"><div class="law-section">Education</div><div class="law-text">Imperial College's White City campus is 750m from Yardhouse. The university is expanding its School of Public Health (GRAHAM construction partner appointed). 158,000 graduates enter London's workforce annually; London has a 59% graduate retention rate. (Savills, 2025)</div></div>
+      <div class="law-row"><div class="law-section">Retail/Leisure</div><div class="law-text">Westfield London — UK's largest urban shopping centre — is adjacent. Exhibition London (Broadwick Venues) opened 2026 as a major live events space. Shepherd's Bush, Notting Hill, and Hammersmith within 10 minutes.</div></div>
+      <div class="law-row"><div class="law-section">Transport</div><div class="law-text">Wood Lane (Circle/H&C, Overground): 5-min walk. White City (Central): 5-min walk. Latimer Road (Circle/H&C): nearby. Shepherd's Bush (Central, Overground): 8-min walk. Zone 2 — fast connections to City (20 min), Canary Wharf (35 min), West End (10 min).</div></div>
+      <div class="key-point">Yardhouse is a 17-storey, 209-unit co-living scheme at 227 Wood Lane. Forward-funded by CDL for <strong>£88 million</strong>. Designed by AHMM architects. Practical completion: Autumn 2026. Adjacent 7-storey block delivers 60 affordable homes for Women's Pioneer Housing — part of a 98-year legacy on the site.</div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 2.2</span>
+      <span class="task-title">Map the demand pools</span>
+    </div>
+    <div class="task-body">List the five distinct resident profiles Yardhouse should actively target. For each one: who they are, why White City works for them, and which channel you would use to reach them. This will directly inform your lease-up strategy in Module 3.</div>
+    <textarea class="task-input" placeholder="Profile 1: Imperial College postgrads/researchers&#10;Why White City: 750m from campus, flexibility vs PBSA fixed terms&#10;Channel: Imperial international student office, accommodation team&#10;&#10;Profile 2: ___&#10;&#10;Profile 3: ___&#10;&#10;Profile 4: ___&#10;&#10;Profile 5: ___"></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('mkt1')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('mkt3'); markDone('mkt2')">Next lesson →</button>
+  </div>
+</div>
+
+<!-- ======= MKT 3 ======= -->
+<div id="page-mkt3" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 2 · Lesson 3 of 3</div>
+    <h1>Competitive Set &amp; USPs</h1>
+    <p>Know what you're up against. Know why you win. This section is your cheat sheet for "how will Yardhouse differentiate itself in the market?"</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Direct competitive landscape</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <table class="competitor-table">
+        <thead><tr><th style="width:22%">Operator</th><th style="width:12%">Type</th><th style="width:14%">Location</th><th style="width:15%">Approx rent</th><th>USP / context</th></tr></thead>
+        <tbody>
+          <tr class="highlight">
+            <td><strong>Yardhouse (Moda)</strong></td>
+            <td>Co-living</td>
+            <td>W12, Zone 2</td>
+            <td>~£1,600–1,750 all-in</td>
+            <td>Award-winning operator. Moda brand. CDL backing. Roof terrace, shared kitchen/dining, games room, lounge.</td>
+          </tr>
+          <tr>
+            <td>White City Living (Berkeley/St James)</td>
+            <td>BTR/For-sale</td>
+            <td>W12, Zone 2</td>
+            <td>Studios to £3,000 pcm. 1-beds to £3,680 pcm</td>
+            <td>Major development, premium positioning. Pool, gym, cinema, concierge. Different product — larger units, higher cost.</td>
+          </tr>
+          <tr>
+            <td>Enclave: Croydon (Outpost)</td>
+            <td>Co-living</td>
+            <td>Croydon</td>
+            <td>~£900–1,300 all-in</td>
+            <td>London's largest co-living (817 beds). Cost-driven demographic. Zone 5 — different market entirely.</td>
+          </tr>
+          <tr>
+            <td>Dandi Wembley</td>
+            <td>Co-living</td>
+            <td>Wembley</td>
+            <td>~£1,000–1,400 all-in</td>
+            <td>335 beds, strong community programming. Wembley regeneration story but lower employment density vs W12.</td>
+          </tr>
+          <tr>
+            <td>Imperial College PBSA</td>
+            <td>PBSA</td>
+            <td>White City</td>
+            <td>~£800–1,300 all-in</td>
+            <td>Direct competitor for postgrad/researcher segment. Fixed term (PBSA exempt from RRA). Yardhouse offers flexibility PBSA cannot.</td>
+          </tr>
+          <tr>
+            <td>W12 PRS Market</td>
+            <td>PRS</td>
+            <td>W12</td>
+            <td>£1,600–2,400 studios/1-beds</td>
+            <td>Bills not included, typically unfurnished. Variable landlord quality. Weakening post-RRA as landlords exit.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">Yardhouse's five winning USPs</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="opportunity-item">
+        <div class="opp-icon">1</div>
+        <div><div class="opp-title">All-inclusive pricing in the best-value Zone 2 location</div><div class="opp-text">London co-living all-in rents of £1,550–1,750 are comparable to renting a room in a W12 house share — but include bills, broadband, council tax, and amenity. Against W12 PRS, once you add bills (+£150–300/month), Yardhouse is competitively priced or cheaper for a better product.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">2</div>
+        <div><div class="opp-title">Flexibility PBSA cannot match</div><div class="opp-text">PBSA is exempt from the Renters' Rights Act and still operates fixed terms. International students and early-career residents who want flexibility — especially those joining mid-year or on short contracts — cannot get periodic tenancy flexibility from university accommodation. Yardhouse can offer it.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">3</div>
+        <div><div class="opp-title">Moda brand and operator trust</div><div class="opp-text">Rental Operator of the Year. Homeviews award-winning. Named on the national PRS database when it launches. In a market where 17 households compete for each listing, resident trust in an operator is a decisive conversion factor — not a nice-to-have.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">4</div>
+        <div><div class="opp-title">Community as the product, not a feature</div><div class="opp-text">Shared kitchen and dining, roof terrace, lounge, games room. Residents are 47% more likely to renew when they have 7+ friends in the building. (Res:harmonics, 2024) Community is not marketing language at Yardhouse — it is the retention model. Design it deliberately, activate it from move-in day.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">5</div>
+        <div><div class="opp-title">CDL long-term stability</div><div class="opp-text">City Developments Limited — Singapore-listed, 60+ year track record — invested £88m in Yardhouse via forward-funding. This is not a short-cycle fund. Residents who have experienced building ownership changes will value the stability signal of a long-term institutional owner.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 2.3</span>
+      <span class="task-title">The competitor mystery shop brief</span>
+    </div>
+    <div class="task-body">Before Thursday, mystery shop two competitors. Either email/call White City Living BTR enquiries OR check Dandi/Enclave online. Note: speed of response, what they lead with, pricing transparency, community messaging. Then write 3 lines on what Yardhouse does differently.</div>
+    <ul class="task-steps">
+      <li><span class="step-num">1</span>Enquire via Rightmove or phone to White City Living BTR lettings</li>
+      <li><span class="step-num">2</span>Browse Dandi Wembley or Enclave Croydon online resident journey</li>
+      <li><span class="step-num">3</span>Write your 3-line comparison below</li>
+    </ul>
+    <textarea class="task-input" placeholder="Competitor 1 observation: ...&#10;&#10;Competitor 2 observation: ...&#10;&#10;What Yardhouse does differently: ..."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-q">What did Savills find London co-living all-inclusive opening rents to be across 11 operational schemes?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q2')"><span class="quiz-circle"></span>£1,200 to £1,400 pcm</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q2')"><span class="quiz-circle"></span>£2,000 to £2,500 pcm</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, true, 'q2')"><span class="quiz-circle"></span>£1,550 to £1,750 pcm</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q2')"><span class="quiz-circle"></span>£900 to £1,300 pcm</div>
+    </div>
+    <div class="quiz-feedback" id="q2-feedback"></div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('mkt2')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('ops1'); markDone('mkt3')">Module 3 →</button>
+  </div>
+</div>
+
+<!-- ======= OPS 1 ======= -->
+<div id="page-ops1" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 3 · Lesson 1 of 3</div>
+    <h1>The Lease-Up Low-Down</h1>
+    <p>209 units. Pre-launch. Co-living. West London. You have done something very close to this before. This lesson structures that experience into a repeatable, interview-ready strategy.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Phase 1 — Pre-launch (months -4 to 0)</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <p class="prose">Stabilisation (95%+ occupancy) is defined as the end of lease-up. Pre-leasing can begin <strong>up to 6 months before completion</strong>. Every week of pre-leasing reduces the void period after practical completion and accelerates NOI.</p>
+      <div class="opportunity-item">
+        <div class="opp-icon">A</div>
+        <div><div class="opp-title">Build the pipeline before the building opens</div><div class="opp-text">Waiting list creation. Pre-launch exclusive event for first applicants (builds scarcity and community identity). Social media content — building progress, community teasing, future resident profiling. CRM workflows live so no enquiry goes cold over 72 hours. This is exactly what the Colliers Yard pre-launch team did — apply the same model here.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">B</div>
+        <div><div class="opp-title">Corporate and institutional outreach</div><div class="opp-text">White City Place HR/mobility teams. BBC Media Village. Imperial College accommodation office and international student services. Target relocation packages, secondment staff, visiting researchers. Block or recurring corporate placements reduce void sensitivity significantly and improve revenue predictability.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">C</div>
+        <div><div class="opp-title">Set pricing right first time</div><div class="opp-text">Based on your ERV work at Colliers Yard: opening below market to fill quickly creates a revenue hole you cannot close quickly under the RRA's once-per-year increase rule. Price at market from day one. Use move-in incentives (first month, waived admin) rather than rent discounts that compound over the tenancy.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">Phase 2 — Launch (months 1–3): target 60% in 90 days</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="key-point">Industry benchmark: 200–350 unit co-living schemes in strong urban markets are leasing in 3–4 months. VITA Union (870 beds, Manchester) went fully let in 7 months. At 209 units in Zone 2 White City, 60% in 90 days is achievable with the right infrastructure in place.</div>
+      <div class="opportunity-item">
+        <div class="opp-icon">→</div>
+        <div><div class="opp-title">Digital-first enquiry process</div><div class="opp-text">72% of co-living residents aged 26–40 research entirely online before contacting. Virtual tours, clear all-inclusive pricing, frictionless online application. First response within 1 hour. Sub-24 hour follow-up on all enquiries that do not convert to viewing on first contact. This is the conversion rate lever you can control.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">→</div>
+        <div><div class="opp-title">The viewing sells the community</div><div class="opp-text">Every viewing must feature the shared kitchen and roof terrace prominently — not as a stop on the tour but as the centrepiece. Show the space as it will be lived in, not as an empty room. If amenity spaces look unloved at viewing, it kills the sale. They are immaculate, every time.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">→</div>
+        <div><div class="opp-title">Weekly data-driven adjustment</div><div class="opp-text">Track enquiry-to-viewing and viewing-to-lease weekly by channel (portal, direct, corporate, referral). If one channel is over-delivering, invest more. If one is generating volume without conversion, cut it. This is the same reporting discipline you applied at Essential Living — apply it to lease-up from week one.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">3</div><div class="section-name">Phase 3 — Stabilisation (months 3–12): build for retention</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body">
+      <div class="opportunity-item">
+        <div class="opp-icon">→</div>
+        <div><div class="opp-title">Referral programme</div><div class="opp-text">Early residents have high pride of ownership in a new building. A structured referral programme (rent credit, experience, gift) converts their networks. Works particularly well in the 26–40 demographic who share housing decisions with peers. Lowest cost-per-acquisition channel.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">→</div>
+        <div><div class="opp-title">Events calendar as retention tool</div><div class="opp-text">Residents are 47% more likely to renew if they have 7+ friends in the building. Community events are not a nice-to-have — they are the retention model. Monthly themed events in the shared kitchen/dining space. Roof terrace activations. Designed to help residents meet each other, not just be passive attendees.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">→</div>
+        <div><div class="opp-title">ERV review at month 9</div><div class="opp-text">Once stabilised, run a full ERV review before the Section 13 window opens. Market has been moving — inner London studio rents rose 45% in 3 years. Ensure you are at market, not below it. The lesson from Colliers Yard: underpriced units compound losses faster than voids.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 3.1 — The big one</span>
+      <span class="task-title">Your 90-day lease-up plan</span>
+    </div>
+    <div class="task-body">Write a structured answer to: "Walk me through how you would approach the lease-up of Yardhouse from day one." This is the most likely question in the interview. Include: pre-launch actions, target occupancy milestones, outreach channels, KPIs you would track weekly, and how you would adjust if you were tracking below target at week 6.</div>
+    <textarea class="task-input" style="min-height:150px;" placeholder="Pre-launch (before completion): ...&#10;&#10;Month 1 focus and target: ...&#10;&#10;Month 2–3 target and key activities: ...&#10;&#10;KPIs tracked weekly: ...&#10;&#10;If tracking below target at week 6, I would: ..."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('mkt3')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('ops2'); markDone('ops1')">Next lesson →</button>
+  </div>
+</div>
+
+<!-- ======= OPS 2 ======= -->
+<div id="page-ops2" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 3 · Lesson 2 of 3</div>
+    <h1>Team Leadership</h1>
+    <p>Managing a leasing team through a pre-launch and lease-up is a different environment from managing a stabilised asset. Know the approach, have a specific example, and be honest about what has not gone perfectly.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Setting the team up</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="law-row"><div class="law-section">Standards first</div><div class="law-text">Every team member knows the KPIs before the first day of leasing. Enquiry response time, viewing-to-lease conversion, NPS scores, admin accuracy. Vague expectations create vague performance. Be specific and written from day one.</div></div>
+      <div class="law-row"><div class="law-section">Onboarding</div><div class="law-text">Week 1: observation. Week 2: shadowed viewings (they lead, you observe). Week 3: independent viewings with daily debrief. Week 4: full pipeline ownership. This mirrors the Colliers Yard pre-launch infrastructure build — get the process right before the volume arrives.</div></div>
+      <div class="law-row"><div class="law-section">On-the-job training</div><div class="law-text">Objection handling is trained through role play — real objections from real enquiries. "I need to think about it" is where most leases are lost, and most teams receive no training on it. Joint viewings, call reviews, live pipeline discussions — not classroom sessions.</div></div>
+      <div class="law-row"><div class="law-section">Daily visibility</div><div class="law-text">Review the full pipeline daily. Know where every live enquiry is, who owns it, and what the next action is. This is not micromanagement — it is accountability infrastructure that surfaces problems before they become voids.</div></div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">Managing underperformance — the framework</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="alert alert-warn">This question is coming. Have a specific example. The framework below is the structure — your real story is the proof.</div>
+      <div class="opportunity-item">
+        <div class="opp-icon">1</div>
+        <div><div class="opp-title">Diagnose before you act</div><div class="opp-text">Underperformance has a cause: skill gap, motivation issue, personal circumstance, or wrong role. Before any formal process, have a direct 1-1 to understand what is happening. The response depends entirely on the root cause. Jumping to a PIP without diagnosis is a management failure, not a solution.</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">2</div>
+        <div><div class="opp-title">Informal support — documented</div><div class="opp-text">If skill gap: additional training, shadowing, joint viewings. If attitude: direct conversation with clear expectations and a short timeframe to demonstrate improvement. Not a formal PIP yet, but the conversation is documented. "I need you to show me X by Y date. Here is the support I will give you."</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">3</div>
+        <div><div class="opp-title">Formal PIP — involve HR</div><div class="opp-text">If informal support has not worked: specific, measurable targets over 4–8 weeks, weekly check-ins, clear on consequence. Always involve HR from this stage. Goals must be SMART — not "improve your conversion rate" but "achieve a minimum 50% viewing-to-lease conversion rate over the next 4 weeks, assessed on [date]."</div></div>
+      </div>
+      <div class="opportunity-item">
+        <div class="opp-icon">4</div>
+        <div><div class="opp-title">Culture point — your team is watching</div><div class="opp-text">Tolerating underperformance is unfair to the high performers on your team. They notice. Standards applied consistently and early — fairly and supportively — define your team culture more than any values document. The conversation is not about being difficult; it is about being fair.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 3.2</span>
+      <span class="task-title">Write the underperformance answer</span>
+    </div>
+    <div class="task-body">Using the STAR format: Situation, Task, Action, Result. Write your real underperformance management example. It does not need to be dramatic. It needs to be specific, honest, and show the four-step framework above. Aim for 90 seconds spoken.</div>
+    <textarea class="task-input" placeholder="Situation (context, team, role): ...&#10;&#10;Task (what the issue was, what you needed to achieve): ...&#10;&#10;Action (what you did — be specific about which steps): ...&#10;&#10;Result (what happened — be honest if outcome was mixed): ..."></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('ops1')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('ops3'); markDone('ops2')">Final lesson →</button>
+  </div>
+</div>
+
+<!-- ======= OPS 3 ======= -->
+<div id="page-ops3" class="page">
+  <div class="hero">
+    <div class="module-badge">Module 3 · Lesson 3 of 3</div>
+    <h1>KPIs &amp; Performance</h1>
+    <p>Your numbers are your credibility. Know them cold, know what drove them, and know how they compare to market. This is where the interview is won or lost.</p>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">1</div><div class="section-name">Your career KPIs — the ones to know perfectly</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="fact-grid">
+        <div class="fact-card"><div class="fact-num">75%</div><div class="fact-label">Renewal rate — Dressage Court (Essential Living)</div><div class="fact-source">Market average: 55–65%. You were above market.</div></div>
+        <div class="fact-card"><div class="fact-num">60%</div><div class="fact-label">Renewal rate — Vantage Point (Essential Living)</div><div class="fact-source">Within market average. Demographic-driven (more transient).</div></div>
+        <div class="fact-card"><div class="fact-num">60%+</div><div class="fact-label">Average close rate — Colliers Yard pre-launch</div><div class="fact-source">Top performer on site during launch window.</div></div>
+        <div class="fact-card"><div class="fact-num">£100k+</div><div class="fact-label">Monthly revenue added via ERV review (Colliers Yard)</div><div class="fact-source">Identified, analysed, and presented. Implemented company-wide.</div></div>
+        <div class="fact-card"><div class="fact-num">No. 1</div><div class="fact-label">NOI vs budget — Essential Living portfolio ranking</div><div class="fact-source">Across all Essential Living managed sites.</div></div>
+        <div class="fact-card"><div class="fact-num">5%+</div><div class="fact-label">Average rent uplift at re-let and renewal</div><div class="fact-source">Consistent across both Essential Living sites.</div></div>
+        <div class="fact-card"><div class="fact-num">225</div><div class="fact-label">Units managed — Essential Living (multi-site)</div><div class="fact-source">Dressage Court + Vantage Point combined.</div></div>
+        <div class="fact-card"><div class="fact-num">559</div><div class="fact-label">Units — Cortland Colliers Yard (pre-launch build)</div><div class="fact-source">Part of the infrastructure team from day zero.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head open" onclick="toggleSection(this)">
+      <div class="section-title-row"><div class="section-num">2</div><div class="section-name">How to defend each number</div></div>
+      <div class="section-chevron">▼</div>
+    </div>
+    <div class="section-body open">
+      <div class="law-row"><div class="law-section">75% renewal</div><div class="law-text">Three specific drivers: (1) early renewal conversations from month 8 not month 11, (2) lifestyle-led engagement so residents felt part of a community worth staying in, (3) personalised negotiation not a template offer. Cite it in comparison: BTR average is 55–65%.</div></div>
+      <div class="law-row"><div class="law-section">60% renewal VP</div><div class="law-text">Own it honestly: different demographic mix, higher proportion of short-term corporate placements. Not a failure of retention strategy — a demographic reality. Focused renewal energy on residents most likely to stay long-term. This shows analytical maturity.</div></div>
+      <div class="law-row"><div class="law-section">60%+ close rate</div><div class="law-text">Driven by: consultative sales process (questions before tour), anticipating objections during the viewing not after, follow-up within 2 hours of every viewing with a specific next step. Not a generic close rate — a trained process.</div></div>
+      <div class="law-row"><div class="law-section">£100k ERV</div><div class="law-text">This is your strongest differentiator. I noticed underpriced units, built the comparative analysis, and presented the case internally. At 559 units, modest increases compound fast. Do not undersell this — it shows commercial thinking beyond the leasing consultant role.</div></div>
+      <div class="law-row"><div class="law-section">NOI No.1</div><div class="law-text">Combination of void minimisation, 5%+ rent uplift at re-let, retention reducing re-leasing costs, and tight management of controllable expenditure. The renewal rates are the direct causal driver — renewals are always cheaper than re-lets.</div></div>
+    </div>
+  </div>
+
+  <div class="task-block">
+    <div class="task-header">
+      <span class="task-badge">Task 3.3 — Drill</span>
+      <span class="task-title">The numbers test</span>
+    </div>
+    <div class="task-body">Cover the section above. Answer these from memory only. Do not look back until you've answered all of them. Write your answers and check them after.</div>
+    <ul class="task-steps">
+      <li><span class="step-num">1</span>What was your renewal rate at Dressage Court? At Vantage Point?</li>
+      <li><span class="step-num">2</span>What was your close rate at Colliers Yard?</li>
+      <li><span class="step-num">3</span>How much monthly revenue did your ERV review add?</li>
+      <li><span class="step-num">4</span>What was your NOI ranking at Essential Living?</li>
+      <li><span class="step-num">5</span>What is the BTR market average renewal rate?</li>
+      <li><span class="step-num">6</span>In what year did BTR occupancy average ~97% nationally?</li>
+    </ul>
+    <textarea class="task-input" placeholder="1. Dressage Court: ___ / Vantage Point: ___&#10;2. Close rate: ___&#10;3. ERV uplift: ___&#10;4. NOI ranking: ___&#10;5. BTR market average renewal: ___&#10;6. BTR occupancy stat: ___ (source: ___)"></textarea>
+    <button class="task-save-btn" onclick="saveTask(this)">Save answer</button>
+    <div class="saved-note">Saved ✓</div>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-q">Final check: Which of these best describes why the ERV review at Colliers Yard is your strongest differentiator in interview?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q3')"><span class="quiz-circle"></span>It was a large number (£100k)</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, true, 'q3')"><span class="quiz-circle"></span>It shows you identified a commercial gap, built the analysis, and implemented — beyond what a leasing consultant role requires</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q3')"><span class="quiz-circle"></span>It demonstrates strong Excel skills</div>
+      <div class="quiz-opt" onclick="answerQuiz(this, false, 'q3')"><span class="quiz-circle"></span>It proves the Cortland units were underpriced</div>
+    </div>
+    <div class="quiz-feedback" id="q3-feedback"></div>
+  </div>
+
+  <div style="background: var(--navy); border-radius: 16px; padding: 32px 36px; margin-top: 32px; color: white;">
+    <div style="font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px;">Course complete</div>
+    <div style="font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 12px; line-height: 1.2;">You're ready. Go get the role.</div>
+    <p style="font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.65; max-width: 520px;">Thursday morning: read through your saved task answers. They are your prep notes. Trust what you've put in. Lead every answer with the number or the conclusion. Short and tight.</p>
+    <div style="margin-top: 20px; font-size: 12.5px; color: rgba(255,255,255,0.4);">Moda Living · Yardhouse · Leasing Manager · White City, W12</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="showPage('ops2')">← Previous</button>
+    <button class="btn btn-primary" onclick="showPage('home'); markDone('ops3')">Back to overview</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- ======= REFERENCE INDEX ======= -->
+<script>
+const pages = ['home','rra1','rra2','rra3','rra4','mkt1','mkt2','mkt3','ops1','ops2','ops3'];
+const done = new Set();
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  const ni = document.querySelector(`.nav-item[onclick="showPage('${id}')"]`);
+  if (ni) ni.classList.add('active');
+  if (id !== 'home') markDone(id);
+  window.scrollTo(0, 0);
+  updateProgress();
+}
+
+function markDone(id) {
+  if (id === 'home') return;
+  done.add(id);
+  const ni = document.querySelector(`.nav-item[onclick="showPage('${id}')"]`);
+  if (ni) ni.classList.add('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = pages.length - 1;
+  const pct = Math.round((done.size / total) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = done.size + ' of ' + total + ' sections';
+}
+
+function toggleSection(head) {
+  const body = head.nextElementSibling;
+  head.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+function saveTask(btn) {
+  const note = btn.nextElementSibling;
+  note.style.display = 'block';
+  btn.textContent = 'Saved ✓';
+  setTimeout(() => { btn.textContent = 'Save answer'; }, 2000);
+}
+
+function answerQuiz(opt, correct, qid) {
+  const block = opt.closest('.quiz-block');
+  const opts = block.querySelectorAll('.quiz-opt');
+  opts.forEach(o => {
+    o.onclick = null;
+    o.style.cursor = 'default';
+  });
+  const fb = document.getElementById(qid + '-feedback');
+  if (correct) {
+    opt.classList.add('correct');
+    opt.querySelector('.quiz-circle').textContent = '✓';
+    fb.style.display = 'block';
+    fb.style.background = '#d8f3dc';
+    fb.style.color = '#2d6a4f';
+    fb.style.padding = '10px 14px';
+    fb.style.borderRadius = '7px';
+    fb.textContent = 'Correct. Lock this in — it may come up verbally.';
+  } else {
+    opt.classList.add('wrong');
+    opt.querySelector('.quiz-circle').textContent = '✗';
+    opts.forEach(o => {
+      if (o.getAttribute('onclick') && o !== opt) {
+      }
+    });
+    block.querySelectorAll('.quiz-opt').forEach(o => {
+      if (o.textContent.trim().startsWith('✓') || o === opt) return;
+    });
+    const correctOpts = Array.from(opts).filter((_, i) => {
+      return [true,false,false,false,true,false,false,true,false,false][qid === 'q1' ? [false,true,false,false].indexOf(true) : 0];
+    });
+    fb.style.display = 'block';
+    fb.style.background = '#fde8e8';
+    fb.style.color = '#7d1e1e';
+    fb.style.padding = '10px 14px';
+    fb.style.borderRadius = '7px';
+    fb.textContent = 'Not quite — go back and re-read the relevant section before moving on.';
+    opts.forEach(o => {
+      if (o.dataset.correct === 'true' || (qid === 'q1' && o.textContent.includes('Once per year')) || (qid === 'q2' && o.textContent.includes('£1,550')) || (qid === 'q3' && o.textContent.includes('identified a commercial gap'))) {
+        o.classList.add('reveal-correct');
+      }
+    });
+  }
+}
+
+document.querySelectorAll('.quiz-opt').forEach((opt, i) => {
+  if (opt.onclick && opt.onclick.toString().includes('true')) {
+    opt.dataset.correct = 'true';
+  }
+});
+</script>
+</body>
+</html>
